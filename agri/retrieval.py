@@ -19,7 +19,7 @@ CROPS = {
 SCOPE = re.compile(
     r"\b(?:pesticides?|fertili[sz]ers?|diseases?|fungicides?|prices?|cost|yield|forecast|"
     r"diagnos\w*|spray|dose|dosage|herbicides?|insecticides?|chemical|spots?|profit|"
-    r"wheat|rice|corn|potatoes?|cotton|soybeans?|maize|weather|rainfall)\b", re.I
+    r"wheat|rice|corn|potatoes?|cotton|soybeans?|maize|rainfall)\b", re.I
 )
 SYNONYMS = {
     "germination": "sprout emerge germinate",

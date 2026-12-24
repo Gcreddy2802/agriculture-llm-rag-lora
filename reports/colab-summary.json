@@ -1,0 +1,49 @@
+{
+  "runtime": "Google Colab Tesla T4",
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "training_examples": 82,
+  "tests_passed": 5,
+  "supported": 24,
+  "unsupported": 8,
+  "recall_at_3": 23,
+  "first_run": {
+    "method": "four-way passage selection with abstention",
+    "loss": [
+      2.6422,
+      1.5171,
+      1.3337,
+      1.2821
+    ],
+    "correct": {
+      "retrieval": 21,
+      "base": 9,
+      "lora": 0
+    },
+    "abstained": {
+      "retrieval": 8,
+      "base": 8,
+      "lora": 8
+    }
+  },
+  "revised_run": {
+    "method": "binary relevance scoring per passage",
+    "loss": [
+      1.1489,
+      0.8781,
+      0.8063,
+      0.7583,
+      0.7142,
+      0.6848
+    ],
+    "correct": {
+      "retrieval": 21,
+      "base": 4,
+      "lora": 8
+    },
+    "abstained": {
+      "retrieval": 8,
+      "base": 8,
+      "lora": 8
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""A constrained causal-LM reader. The output is a passage ID or abstention."""
+"""Score each candidate using the causal model's yes/no token logits."""
 
 from pathlib import Path
 
@@ -10,15 +10,12 @@ from agri.model import ADAPTER, BASE
 
 
 def prompt(question, passages):
-    options = "\n".join(f"{i}. {p.passage}" for i, p in enumerate(passages, 1))
-    return (
-        "Choose the passage answering the question. Use 0 if none answers it.\n"
-        f"Question: {question}\n{options}\nAnswer:"
-    )
+    return ("Does this passage answer the question? 1 for yes, 0 for no.\n"
+            f"Question: {question}\nPassage: {passages[0].passage}\nAnswer:")
 
 
 def label_ids(tokenizer):
-    ids = [tokenizer.encode(str(i), add_special_tokens=False) for i in range(4)]
+    ids = [tokenizer.encode(str(i), add_special_tokens=False) for i in range(2)]
     if any(len(tokens) != 1 for tokens in ids):
         raise ValueError("Choice labels must be single tokens")
     return [tokens[0] for tokens in ids]
@@ -45,7 +42,8 @@ class Reader:
     def choose(self, question, passages):
         if not passages:
             return None
-        inputs = self.tokenizer(prompt(question, passages), return_tensors="pt").to(self.device)
-        logits = self.model(**inputs, logits_to_keep=1).logits[0, -1]
-        choice = logits[self.labels[:len(passages) + 1]].argmax().item()
-        return passages[choice - 1] if choice else None
+        inputs = self.tokenizer([prompt(question, [p]) for p in passages], padding=True,
+                                return_tensors="pt").to(self.device)
+        logits = self.model(**inputs, logits_to_keep=1).logits[:, -1, self.labels[:2]]
+        scores = logits[:, 1] - logits[:, 0]
+        return passages[scores.argmax().item()]

@@ -14,7 +14,7 @@ from agri.reader import label_ids, load_base, prompt
 from agri.retrieval import GUIDE, load_guide
 
 SEED = 42
-EPOCHS = 4
+EPOCHS = 6
 BATCH = 4
 
 
@@ -23,10 +23,8 @@ def examples(items):
     rows = []
     for item in items:
         alternatives = [p for p in items if p.crop == item.crop and p != item]
-        options = [item, *rng.sample(alternatives, 2)]
-        rng.shuffle(options)
-        rows.append((prompt(item.question, options), options.index(item) + 1))
-        rows.append((prompt(item.question, rng.sample(alternatives, 3)), 0))
+        rows.append((prompt(item.question, [item]), 1))
+        rows.append((prompt(item.question, [rng.choice(alternatives)]), 0))
     return rows
 
 
@@ -39,7 +37,7 @@ def train(checkpoint):
     rows = examples(load_guide())
     config = LoraConfig(
         task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
-        target_modules=["q_proj", "v_proj"], layers_to_transform=list(range(26, 30)),
+        target_modules=["q_proj", "v_proj"], layers_to_transform=list(range(18, 30)),
         layers_pattern="layers",
     )
     fingerprint = hashlib.sha256(GUIDE.read_bytes()).hexdigest()
@@ -59,7 +57,7 @@ def train(checkpoint):
     model.config.use_cache = False
     params = [p for p in model.parameters() if p.requires_grad]
     state["trainable_parameters"] = sum(p.numel() for p in params)
-    optimizer = torch.optim.AdamW(params, lr=0.0005)
+    optimizer = torch.optim.AdamW(params, lr=0.0002)
     if checkpoints:
         optimizer.load_state_dict(torch.load(folder / "optimizer.pt", weights_only=True))
     for epoch in range(len(state["loss"]), EPOCHS):

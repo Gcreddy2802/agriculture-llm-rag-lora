@@ -40,4 +40,4 @@ def test_training_labels():
     rows = examples(load_guide())
     assert len(rows) == 82
     assert sum(label == 0 for _, label in rows) == 41
-    assert all(0 <= label <= 3 for _, label in rows)
+    assert all(0 <= label <= 1 for _, label in rows)
